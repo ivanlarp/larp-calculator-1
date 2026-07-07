@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Простой калькулятор</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 24px;
+      }
+
+      .app {
+        max-width: 420px;
+      }
+
+      label {
+        display: block;
+        margin: 10px 0 6px;
+        font-weight: 600;
+      }
+
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 8px;
+        font-size: 16px;
+      }
+
+      .row {
+        margin-top: 14px;
+        display: flex;
+        gap: 10px;
+      }
+
+      button {
+        padding: 10px 14px;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      .output {
+        margin-top: 16px;
+        padding: 12px;
+        border: 1px solid #ddd;
+        min-height: 44px;
+        box-sizing: border-box;
+      }
+
+      .error {
+        color: #b00020;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <h1>Калькулятор</h1>
+
+      <label for="n1">Число 1</label>
+      <input id="n1" type="text" inputmode="decimal" />
+
+      <label for="n2">Число 2</label>
+      <input id="n2" type="text" inputmode="decimal" />
+
+      <div class="row">
+        <button id="sumBtn" type="button">Сложить</button>
+        <button id="clearBtn" type="button">Очистить</button>
+      </div>
+
+      <div id="output" class="output" aria-live="polite"></div>
+    </div>
+
+    <script>
+      const n1El = document.getElementById("n1");
+      const n2El = document.getElementById("n2");
+      const outputEl = document.getElementById("output");
+      const sumBtn = document.getElementById("sumBtn");
+      const clearBtn = document.getElementById("clearBtn");
+
+      function setOutput(text, isError) {
+        outputEl.textContent = text;
+
+        if (isError) {
+          outputEl.classList.add("error");
+        } else {
+          outputEl.classList.remove("error");
+        }
+      }
+
+      function parseNumber(value) {
+        // Разрешаем пробелы. Используем Number(...) и проверку на NaN.
+        const trimmed = String(value).trim();
+        if (!trimmed) return NaN;
+        return Number(trimmed);
+      }
+
+      function hasTwoValidNumbers() {
+        const a = parseNumber(n1El.value);
+        const b = parseNumber(n2El.value);
+        return { a, b, ok: Number.isFinite(a) && Number.isFinite(b) };
+      }
+
+      sumBtn.addEventListener("click", () => {
+        const { a, b, ok } = hasTwoValidNumbers();
+
+        if (!ok) {
+          setOutput("Введите два числа.", true);
+          return;
+        }
+
+        const result = a + b;
+        setOutput(String(result), false);
+      });
+
+      clearBtn.addEventListener("click", () => {
+        n1El.value = "";
+        n2El.value = "";
+        setOutput("", false);
+        n1El.focus();
+      });
+
+      // По умолчанию пусто — ничего дополнительно не делаем.
+    </script>
+  </body>
+</html>
